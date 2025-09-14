@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>BCC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<canvas id="background"></canvas> <!-- фон -->
+
+<div class="container">
+    <header class="header">
+       <img src="{{ url_for('static', filename='img/logo.png') }}" alt="BCC logo" class="logo">
+        <h1>Персональные пуш-уведомления</h1>
+    </header>
+
+    <div class="card form-card">
+        <form method="POST">
+            <label for="client_id">Выберите клиента:</label>
+            <select name="client_id" id="client_id">
+                {% for c in clients %}
+                <option value="{{c}}" {% if c==selected_client %}selected{% endif %}>Клиент {{c}}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Показать пуш</button>
+        </form>
+    </div>
+
+    {% if result and not result.error %}
+    <div class="card">
+        <h3>👤 Информация о клиенте</h3>
+        <p><strong>Статус:</strong> {{ result['profile']['status'] }}</p>
+        <p><strong>Имя:</strong> {{ result['profile']['name'] }}</p>
+        <p><strong>Возраст:</strong> {{ result.profile.age }}</p>
+        <p><strong>Город:</strong> {{ result.profile.city }}</p>
+        <p><strong>Средний баланс:</strong> {{ "{:,.0f}".format(result.profile.avg_monthly_balance_KZT) }} ₸</p>
+    </div>
+
+    <div class="card">
+        <h3>💡 Рекомендация</h3>
+        <p><strong>Продукт:</strong> {{ result.product }}</p>
+        <p><strong>Пуш:</strong> {{ result.push_notification }}</p>
+        <p><strong>Топ-3 продукта:</strong> {{ result.top_products|join(", ") }}</p>
+    </div>
+
+    {% if category_chart %}
+<div class="card">
+    <h3>📊 Расходы по категориям</h3>
+    {{ category_chart|safe }}
+</div>
+{% endif %}
+
+
+    <div class="card">
+        <h3>💵 Финансовые потоки</h3>
+        <p><strong>Доходы:</strong> {{ "{:,.0f}".format(result['context']['inflows']) }} ₸</p>
+        <p><strong>Расходы:</strong> {{ "{:,.0f}".format(result['context']['outflows']) }} ₸</p>
+        <p><strong>Баланс:</strong> {{ "{:,.0f}".format(result.context.balance) }} ₸</p>
+    </div>
+    {% endif %}
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
